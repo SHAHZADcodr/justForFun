@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>💕 A Question For You</title>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  background: linear-gradient(160deg, #ffe0ee 0%, #fff0f6 40%, #ffd6e8 100%);
+  font-family: 'Nunito', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* ─── floating hearts bg ─── */
+.hearts-bg { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+.fh {
+  position:absolute;
+  bottom:-40px;
+  opacity:0;
+  animation: rise linear infinite;
+  font-size:20px;
+}
+@keyframes rise {
+  0%   { transform:translateY(0) scale(1) rotate(0deg); opacity:0.18; }
+  100% { transform:translateY(-110vh) scale(0.5) rotate(30deg); opacity:0; }
+}
+
+/* ─── MAIN CARD ─── */
+.card {
+  position: relative;
+  z-index: 10;
+  width: min(420px, 94vw);
+  min-height: min(880px, 95vh);
+  background: white;
+  border-radius: 40px;
+  padding: 44px 32px 36px;
+  box-shadow: 0 24px 80px rgba(255,64,129,0.22), 0 4px 20px rgba(255,64,129,0.1);
+  border: 2px solid rgba(255,107,157,0.18);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  overflow: hidden;
+}
+
+.card::before {
+  content:'';
+  position:absolute;
+  top:0; left:0; right:0;
+  height:5px;
+  background: linear-gradient(90deg, #ff6b9d, #ff9ec8, #ff4081, #ffb3d1, #ff6b9d);
+  background-size: 200% 100%;
+  animation: shimmer 3s linear infinite;
+  border-radius: 40px 40px 0 0;
+}
+@keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+.tag {
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:3px;
+  color:#ff6b9d;
+  text-transform:uppercase;
+  opacity:0.6;
+  margin-bottom:20px;
+}
+
+.big-emoji {
+  font-size:88px;
+  line-height:1;
+  margin-bottom:16px;
+  animation: hb 1.5s ease-in-out infinite;
+  display:block;
+}
+@keyframes hb {
+  0%,100%{transform:scale(1)}
+  20%{transform:scale(1.18)}
+  40%{transform:scale(1)}
+  60%{transform:scale(1.12)}
+}
+
+.title {
+  font-family:'Pacifico', cursive;
+  font-size:38px;
+  color:#ff4081;
+  line-height:1.2;
+  margin-bottom:14px;
+  text-shadow: 0 3px 14px rgba(255,64,129,0.2);
+}
+
+.msg-box {
+  width:100%;
+  min-height:72px;
+  background: linear-gradient(135deg,#fff5f9,#ffe8f3);
+  border-radius:20px;
+  border:1.5px solid rgba(255,107,157,0.18);
+  padding:18px 20px;
+  margin:18px 0 26px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.msg-text {
+  font-size:15px;
+  font-weight:700;
+  color:#c2185b;
+  line-height:1.6;
+  min-height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+}
+
+.cursor {
+  display:inline-block;
+  width:2px; height:18px;
+  background:#ff6b9d;
+  margin-left:2px;
+  animation:blink 0.7s step-end infinite;
+  vertical-align:middle;
+  border-radius:2px;
+}
+@keyframes blink { 50%{opacity:0} }
+
+.div {
+  display:flex; align-items:center; gap:10px; width:100%; margin-bottom:24px;
+}
+.div-line { flex:1; height:1px; background:linear-gradient(90deg,transparent,#ffb3d1,transparent); }
+
+/* ─── BUTTONS ─── */
+.btn-wrap {
+  width:100%;
+  position:relative;
+  height:70px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:18px;
+}
+
+.btn {
+  padding:16px 36px;
+  border-radius:50px;
+  border:none;
+  font-family:'Nunito',sans-serif;
+  font-weight:800;
+  font-size:17px;
+  cursor:pointer;
+  outline:none;
+  transition: transform 0.2s;
+}
+
+.btn-yes {
+  background:linear-gradient(135deg,#ff6b9d,#ff4081);
+  color:white;
+  box-shadow:0 8px 24px rgba(255,64,129,0.4);
+  z-index:10;
+}
+.btn-yes:hover { transform:scale(1.07); box-shadow:0 12px 32px rgba(255,64,129,0.5); }
+
+.btn-no {
+  background:white;
+  color:#ff6b9d;
+  border:2px solid #ffb3d1;
+  box-shadow:0 3px 12px rgba(255,107,157,0.15);
+  font-size:14px;
+  z-index:5;
+  white-space:nowrap;
+  /* Start relative, then JS makes it absolute */
+  position: relative; 
+}
+
+.hint {
+  font-size:12px;
+  color:#e8a0bb;
+  font-weight:700;
+  min-height:18px;
+  margin-top:12px;
+  letter-spacing:0.3px;
+}
+
+/* ─── CELEBRATION ─── */
+#celeb {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:999;
+  background:linear-gradient(145deg,#ff6b9d 0%,#ff4081 50%,#e91e8c 100%);
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:40px 32px;
+  animation:pop .45s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { 0%{transform:scale(.5);opacity:0} 100%{transform:scale(1);opacity:1} }
+
+.celeb-emoji { font-size:100px; display:block; animation:spin .6s ease-out; margin-bottom:12px; }
+.celeb-title { font-family:'Pacifico', cursive; font-size:46px; color:white; margin-bottom:12px; line-height:1.15; }
+.celeb-sub { font-size:17px; color:rgba(255,255,255,0.9); font-weight:700; line-height:1.7; margin-bottom:32px; }
+.celeb-icons { font-size:38px; letter-spacing:10px; animation:bob .9s ease-in-out infinite alternate; }
+@keyframes bob { 0%{transform:translateY(0)} 100%{transform:translateY(-14px)} }
+
+.conf { position:fixed; pointer-events:none; animation:fall linear forwards; z-index:1001; }
+@keyframes fall {
+  0%   { transform:translateY(-30px) rotate(0deg); opacity:1; }
+  100% { transform:translateY(110vh) rotate(600deg); opacity:0; }
+}
+
+.deco-bottom { font-size:22px; opacity:0.25; margin-top:auto; padding-top:16px; letter-spacing:8px; }
+</style>
+</head>
+<body>
+
+<div class="hearts-bg" id="hbg"></div>
+
+<div class="card" id="card">
+  <div class="tag">💗 a tiny question for you 💗</div>
+  <span class="big-emoji">🥺</span>
+  <div class="title">Will You<br>Be Mine? 💕</div>
+
+  <div class="msg-box">
+    <div class="msg-text" id="msgText"><span class="cursor"></span></div>
+  </div>
+
+  <div class="div">
+    <div class="div-line"></div>
+    <span style="font-size:18px">🌸</span>
+    <div class="div-line"></div>
+  </div>
+
+  <div class="btn-wrap" id="btnWrap">
+    <button class="btn btn-yes" onclick="sayYes()">💖 YES !!</button>
+    <button class="btn btn-no" id="noBtn"
+      onmouseenter="runAway()"
+      onclick="runAway()"
+      ontouchstart="runAway()">No 💔</button>
+  </div>
+
+  <div class="hint" id="hint"></div>
+  <div class="deco-bottom">🌸 💕 🌸 💕 🌸</div>
+</div>
+
+<div id="celeb">
+  <span class="celeb-emoji">🎉</span>
+  <div class="celeb-title">My Sweetheart 💕</div>
+  <div class="celeb-sub">
+    My heart just skipped a beat 💓<br>
+    <strong style="font-size:20px;color:white">You made my day 💕</strong>
+  </div>
+  <div class="celeb-icons">🎊 💗 🌸 💖 🎀</div>
+</div>
+
+<script>
+// Hearts logic
+const hbg = document.getElementById('hbg');
+const hArr = ['💗','💕','🌸','💖','🌺','💝','✨','🎀','💓'];
+for(let i=0;i<16;i++){
+  const d=document.createElement('div');
+  d.className='fh';
+  d.textContent=hArr[i%hArr.length];
+  d.style.left=Math.random()*100+'%';
+  d.style.fontSize=(13+Math.random()*16)+'px';
+  d.style.animationDuration=(7+Math.random()*8)+'s';
+  d.style.animationDelay=(Math.random()*10)+'s';
+  hbg.appendChild(d);
+}
+
+// Typewriter
+const messages = [
+  "I forgot my lines… because of you 😅",
+  "My heart dances for you 💃❤️",
+  "Google says you're my forever 📱💕",
+  "I'll hold the umbrella for you 🌧️❤️",
+  "Your last fry is safe with me 🍟😄",
+  "Will you be mine forever? 🥺💍",
+];
+let msgIndex = 0, charIndex = 0, typing = true;
+const msgEl = document.getElementById('msgText');
+
+function typeWriter() {
+  const text = messages[msgIndex];
+  if(typing) {
+    if(charIndex <= text.length) {
+      msgEl.innerHTML = text.substring(0, charIndex) + '<span class="cursor"></span>';
+      charIndex++;
+      setTimeout(typeWriter, 45);
+    } else {
+      typing = false;
+      setTimeout(eraseWriter, 2200);
+    }
+  }
+}
+function eraseWriter() {
+  const text = messages[msgIndex];
+  if(charIndex > 0) {
+    charIndex--;
+    msgEl.innerHTML = text.substring(0, charIndex) + '<span class="cursor"></span>';
+    setTimeout(eraseWriter, 22);
+  } else {
+    msgIndex = (msgIndex + 1) % messages.length;
+    typing = true;
+    setTimeout(typeWriter, 400);
+  }
+}
+typeWriter();
+
+// RUN AWAY FIX
+let noCount = 0;
+const noBtn = document.getElementById('noBtn');
+const hint  = document.getElementById('hint');
+const card  = document.getElementById('card');
+const jokes = ["Nice try 😂", "Too slow! 🏃💨", "It's shy 🙈", "Nope won't happen 💅", "Don't break my heart 💔", "Please don't say no 😭", "I'm fragile you know 🥺", "That hurts 💔", "Be nice 😢", "Just say YES please 🥺💕"];
+
+function runAway() {
+  noCount++;
+  
+  // Set to absolute only on first attempt to move
+  if (noBtn.style.position !== 'absolute') {
+    noBtn.style.position = 'absolute';
+  }
+
+  // Calculate boundaries within the card
+  const maxX = card.clientWidth - noBtn.offsetWidth - 20;
+  const maxY = card.clientHeight - noBtn.offsetHeight - 20;
+
+  const rx = Math.floor(Math.random() * maxX) + 10;
+  const ry = Math.floor(Math.random() * maxY) + 10;
+
+  noBtn.style.left = rx + 'px';
+  noBtn.style.top  = ry + 'px';
+
+  // Shrink effect
+  const scale = Math.max(0.6, 1 - noCount * 0.04);
+  noBtn.style.transform = `scale(${scale})`;
+
+  // Pinkish hint text update
+  hint.textContent = jokes[Math.min(noCount - 1, jokes.length - 1)];
+}
+
+function sayYes() {
+  document.getElementById('celeb').style.display = 'flex';
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const pieces = ['🌸','💗','🎊','💕','✨','🎀','💖','🌺','🎉'];
+  for(let i=0;i<40;i++){
+    setTimeout(()=>{
+      const c=document.createElement('div');
+      c.className='conf';
+      c.textContent=pieces[Math.floor(Math.random()*pieces.length)];
+      c.style.left=Math.random()*100+'vw';
+      c.style.fontSize=(14+Math.random()*22)+'px';
+      c.style.animationDuration=(2.2+Math.random()*2.5)+'s';
+      document.body.appendChild(c);
+      setTimeout(()=>c.remove(),5000);
+    }, i*70);
+  }
+}
+</script>
+</body>
+</html>
